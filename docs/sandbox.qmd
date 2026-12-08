@@ -12,6 +12,7 @@ format: html
 
 library(tidyverse)
 library(targets)
+library(here)
 tar_config_set(store = here::here("_targets"))
 cv_risk <- tar_read(cv_risk)
 ```
@@ -19,23 +20,6 @@ cv_risk <- tar_read(cv_risk)
 ## Making a table
 
 ```{r}
-cv_risk |>
-  dplyr::select(
-    where(is.numeric)
-  ) |>
-  pivot_longer(
-    everything()
-  ) |>
-  group_by(
-    name
-  ) |>
-  dplyr::summarise(
-    across(
-      value,
-      list(
-        mean = mean,
-        sd = sd
-      )
-    )
-  )
+source(here("R/functions.R"))
+create_table_descriptive_stats(targets::tar_read(cv_risk))
 ```
