@@ -6,5 +6,8 @@ cv_risk|stem|56099fc44aff91a6|7c422b644919eedf|6f4ac9583042cd7c|1068222765||t207
 table_descriptive_stats|stem|a96dc3e5e5ac8d1f|ccf11ef3a393cfb8|a379587cfa15c8db|1291134815||t20796.3615137078s|s440b|440|rds|local|vector|||0.09||
 plot_counts|stem|4244c037b66899c8|e55826817b5e1902|f24c05355b300bbd|1921648811||t20796.3915280178s|s161870b|161870|rds|local|vector|||2.12||
 report|stem|37e3be457251b1e9|16668cff52c9e773|4cff15397f3df06b|787668912|docs/report.html*docs/report.qmd|t20796.3916330188s|s23697b|23697|file|local|vector|||9.04||
+model_results|stem|2b283edd12cd9cc2|853756ae3c7528ef|bd7efec5aedd83c3|-1523611067||t20796.5991034682s|s1475b|1475|rds|local|vector|||0.22||
 create_plot_counts|function|3301ad070a2ab285
+fit_model|function|2c28b637ae794ce6
 create_table_descriptive_stats|function|151c725494c7dfbb
+fit_all_models|function|478397adc6cc6877
