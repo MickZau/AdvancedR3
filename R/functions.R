@@ -34,3 +34,46 @@ create_plot_counts <- function(data) {
     ggplot2::theme(legend.position = NULL) +
     ggplot2::theme_classic()
 }
+
+#' fit_glm model
+#'
+#' @param data
+#' @param model
+#'
+#' @returns A tibble
+fit_model <- function(data, model) {
+  subsetted_data <- data |>
+    dplyr::select(all.vars(model))
+
+  transformed_data <- subsetted_data |>
+    dplyr::mutate(
+      dplyr::across(tidyselect::where(is.numeric), \(x) as.vector(scale(x)))
+    )
+
+  fitted_model <- stats::glm(
+    formula = model,
+    data = transformed_data,
+    family = stats::binomial(link = logit)
+  )
+
+  fitted_model |>
+    broom::tidy(exponentiate = TRUE) |>
+    dplyr::mutate(
+      model = deparse(model, width.cutoff = 200), .before = tidyselect::everything()
+    )
+}
+
+#' Fit all models to a given data frame
+#'
+#' @param data The data frame to fit the models to
+#'
+#' @returns A data frame with results from all models
+
+fit_all_models <- function(data) {
+  list(
+    outcome_death ~ score2_10y,
+    outcome_death ~ ascvd_pce_10y
+  ) |>
+    purrr::map(\(model) fit_model(data, model)) |>
+    purrr::list_rbind()
+}
