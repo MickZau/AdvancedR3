@@ -23,7 +23,7 @@ create_plot_counts <- function(data) {
       tidyselect::where(is.logical)
     ) |>
     tidyr::pivot_longer(
-      targets::everything()
+      tidyselect::everything()
     ) |>
     dplyr::mutate(
       name = snakecase::to_sentence_case(name)
@@ -81,5 +81,10 @@ fit_all_models <- function(data) {
     outcome_any_cv_event ~ ascvd_pce_10y + age + gender + smoking + alcohol_use
   ) |>
     purrr::map(\(model) fit_model(data, model)) |>
-    purrr::list_rbind()
+    purrr::list_rbind() |>
+    dplyr::mutate(
+      outcome = stringr::word(model, 1),
+      predictor = stringr::word(model, 3),
+      .before = tidyselect::everything()
+    )
 }
