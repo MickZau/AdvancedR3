@@ -101,11 +101,51 @@ tar_read(model_results)
 ## Extracting info from the formular
 
 ```{r}
-tar_read(model_results) |> 
+tar_read(model_results) |>
   dplyr::mutate(
     outcome = stringr::word(model, 1),
     predictor = stringr::word(model, 3),
     .before = tidyselect::everything()
+  ) |>
+  dplyr::filter(term == predictor) |>
+  mutate(
+    across(
+      where(is.numeric),
+      \(x) round(x, digits = 2)
+    ),
+    adjustments = str_extract(model, "(?<=\\+).*") |> 
+      str_replace_all(" [+]", ","),
+    estimate_se = glue::glue("{estimate} ({std.error})"),
+    .after = model
+  ) |>
+  dplyr::select(
+    -term,
+    -statistic,
+    -"p.value",
+    - model,
+    - estimate,
+    - "std.error"
   )
+```
+
+## Figure of model results
+
+```{r}
+tar_read(model_results) |>
+  dplyr::filter(term == predictor) |>
+  mutate(model = case_when(
+    str_count(model, "\\w+") > 3 ~ "Adjusted",
+    .default = "Unadjusted"
+  )) |> 
+  ggplot2::ggplot(aes(
+    y = predictor,
+    x = estimate,
+    xmin = estimate - std.error,
+    xmax = estimate + std.error,
+    colour = model
+  )) +
+  ggplot2::geom_pointrange(position = position_dodge(width = 0.2)) +
+  ggplot2::geom_vline(xintercept = 1, linetype = "dashed") + 
+  ggplot2::facet_grid(cols = ggplot2::vars(outcome))
 ```
 

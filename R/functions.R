@@ -78,15 +78,7 @@ fit_all_models <- function(data) {
     outcome_death ~ score2_10y + age + gender + smoking + alcohol_use,
     outcome_death ~ ascvd_pce_10y + age + gender + smoking + alcohol_use,
     outcome_any_cv_event ~ score2_10y + age + gender + smoking + alcohol_use,
-    outcome_any_cv_event ~ ascvd_pce_10y + age + gender + smoking + alcohol_use,
-    outcome_death ~ score2_10y + age + gender + smoking + alcohol_use + body_mass_index,
-    outcome_death ~ ascvd_pce_10y + age + gender + smoking + alcohol_use + body_mass_index,
-    outcome_any_cv_event ~ score2_10y + age + gender + smoking + alcohol_use + body_mass_index,
-    outcome_any_cv_event ~ ascvd_pce_10y + age + gender + smoking + alcohol_use + body_mass_index,
-    outcome_death ~ hba1c,
-    outcome_any_cv_event ~ hba1c,
-    outcome_any_cv_event ~ hba1c + age + gender + smoking + alcohol_use + body_mass_index,
-    outcome_death ~ hba1c + age + gender + smoking + alcohol_use + body_mass_index
+    outcome_any_cv_event ~ ascvd_pce_10y + age + gender + smoking + alcohol_use
   ) |>
     purrr::map(\(model) fit_model(data, model)) |>
     purrr::list_rbind() |>
@@ -94,24 +86,5 @@ fit_all_models <- function(data) {
       outcome = stringr::word(model, 1),
       predictor = stringr::word(model, 3),
       .before = tidyselect::everything()
-    ) |>
-    dplyr::filter(term == predictor) |>
-    dplyr::mutate(
-      dplyr::across(
-        tidyselect::where(is.numeric),
-        \(x) round(x, digits = 2)
-      ),
-      adjustments = stringr::str_extract(model, "(?<=\\+).*") |>
-        stringr::str_replace_all(" [+]", ","),
-      estimate_se = glue::glue("{estimate} ({std.error})"),
-      .after = model
-    ) |>
-    dplyr::select(
-      -term,
-      -statistic,
-      -"p.value",
-      -model,
-      -estimate,
-      -"std.error"
     )
 }
