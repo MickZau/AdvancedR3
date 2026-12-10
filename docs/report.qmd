@@ -41,10 +41,6 @@ tar_read(plot_counts)
 #| label: tbl-model-results
 #| tbl-cap: "Results of the logistical regressions"
 
-tar_read(model_results) |> 
+tar_read(model_results) |>
   knitr::kable()
 ```
-
-
-
-
